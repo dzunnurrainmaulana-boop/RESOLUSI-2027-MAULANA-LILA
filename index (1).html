@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c9171f">
+<title>Kotak 9-3-1</title>
+<style>
+:root{color-scheme:light;--bg:#f6f5f0;--card:#fff;--ink:#181818;--mute:#6b6b6b;--red:#c9171f;--blue:#1d43ad;--yel:#ffe15a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141414;--card:#222;--ink:#eee;--mute:#aaa}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141414;--card:#222;--ink:#eee;--mute:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:22px;margin:4px 0}
+button,.btn{font:inherit;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);padding:9px 12px;cursor:pointer;margin:3px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;padding:8px 2px;font-size:13px;border-width:1px}nav button.on{background:var(--red);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.box{border:2px solid var(--ink);background:var(--card);border-radius:8px;padding:4px;min-height:108px;overflow-wrap:anywhere}
+.mid{background:var(--yel);color:#181818}.pick{border:4px solid var(--red)}
+input:not([type=checkbox]):not([type=file]),textarea{width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed #888;padding:5px 0}
+textarea{resize:none}.box textarea{height:64px;font-size:14px}.box input{font-weight:700;font-size:13px}
+.card{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;border-left:8px solid var(--blue)}
+.cek{display:flex;gap:10px;align-items:center;padding:8px 0}input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--red)}
+.bar{height:10px;border-radius:9px;background:#8884;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.heat span{aspect-ratio:1;border-radius:4px;background:#8883;font-size:10px;display:grid;place-items:center}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.big .grid{gap:1px}.big .box{min-height:46px;padding:1px;font-size:9px;border-width:1px;border-radius:2px}
+p.hint{color:var(--mute)}
+</style></head><body>
+<main><header><h1>Kotak 9-3-1</h1><button id="mode" aria-label="Ganti tema">◐</button></header><div id="v"></div></main><nav></nav>
+<script>
+const KEY='kotak931',NAMES=['Badan','Duit','Kerjaan','Skill','Keluarga','Pertemanan','Ibadah','Have fun'];
+const fresh=()=>({who:'',areas:NAMES.map(n=>({n,w:'',pick:false,cue:'',steps:Array(8).fill('')})),log:{}});
+const valid=d=>d&&typeof d.who=='string'&&Array.isArray(d.areas)&&d.areas.length==8&&d.areas.every(a=>a&&Array.isArray(a.steps)&&a.steps.length==8)&&d.log&&Object.values(d.log).every(Array.isArray);
+let S=fresh(),tab=0,open=null,warn=false;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=d}catch(e){}
+try{const t=localStorage.getItem(KEY+'-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}
+const $=s=>document.querySelector(s),v=$('#v');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warn){warn=true;alert('Penyimpanan diblokir. Unduh cadangan sebelum menutup.')}}}
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
+const field=(t,val,ph,set)=>el(t,{value:val,placeholder:ph,ariaLabel:ph,oninput:e=>{set(e.target.value);save()}});
+const grid=c=>el('div',{className:'grid'},...c.slice(0,4),c[8],...c.slice(4,8));
+const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const count=n=>(S.log[day(ago(n))]||[]).length;
+function streak(){let i=count(0)?0:1,n=0;while(count(i)){n++;i++}return n}
+function file(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));el('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const go=(t,o=null)=>{tab=t;open=o;render();scrollTo(0,0)};
+function dreams(){
+ const c=S.areas.map(a=>el('div',{className:'box'+(a.pick?' pick':'')},field('input',a.n,'Area',x=>a.n=x),field('textarea',a.w,'Satu keinginan',x=>a.w=x)));
+ c.push(el('div',{className:'box mid'},el('b',{textContent:'Gua adalah orang yang…'}),field('textarea',S.who,'ada buat keluarga',x=>S.who=x)));
+ v.append(el('p',{className:'hint',textContent:'Isi tengah dulu, lalu satu keinginan per kotak.'}),grid(c),btn('Lanjut: pilih 3 →',()=>go(1)),' ',btn('Simpan sebagai gambar',picture));
+}
+function priority(){
+ const n=S.areas.filter(a=>a.pick).length;
+ v.append(el('p',{textContent:`Pilih maksimal 3 (${n}/3). Sisanya antre dulu.`}));
+ S.areas.forEach(a=>v.append(el('label',{className:'cek card'},el('input',{type:'checkbox',checked:a.pick,disabled:!a.pick&&n>=3,onchange:e=>{a.pick=e.target.checked;save();render()}}),el('span',{textContent:a.n+(a.w?': '+a.w:'')}))));
+}
+function today(){
+ const t=day(new Date()),done=S.log[t]||[],p=S.areas.map((a,i)=>[a,i]).filter(x=>x[0].pick);
+ const ok=p.filter(x=>done.includes(x[1])).length;
+ const bar=el('i');bar.style.width=(p.length?ok/p.length*100:0)+'%';
+ v.append(el('h2',{textContent:`🔥 ${streak()} hari beruntun`}),el('div',{className:'bar'},bar),el('p',{textContent:p.length?(ok==p.length?'Beres hari ini. Mantap!':`${ok} dari ${p.length} selesai`):'Pilih dulu 3 prioritas.'}));
+ p.forEach(([a,i])=>v.append(el('div',{className:'card'},el('b',{textContent:a.n}),
+  el('div',{},'Setelah…',field('input',a.cue,'sikat gigi pagi',x=>a.cue=x)),
+  el('div',{},'Gua akan…',field('input',a.steps[0],'push up 2 kali',x=>a.steps[0]=x)),
+  el('label',{className:'cek'},el('input',{type:'checkbox',checked:done.includes(i),onchange:e=>{const c=(S.log[t]||[]).filter(x=>x!==i);if(e.target.checked)c.push(i);S.log[t]=c;save();render()}}),'Sudah hari ini'),
+  btn('Buka 8 langkah',()=>go(3,i)))));
+ const time=el('input',{type:'time',value:'07:00'});
+ v.append(el('div',{className:'card'},el('b',{textContent:'Pengingat harian di kalender'}),time,btn('Unduh file pengingat',()=>{
+  const d=day(new Date()).split('-').map(x=>x.padStart(2,'0')).join(''),h=(time.value||'07:00').replace(':','')+'00';
+  file('pengingat-931.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kotak931//ID','BEGIN:VEVENT','UID:kotak931-'+Date.now(),'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+d+'T'+h,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:1 langkah kecil (Kotak 9-3-1)','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:1 langkah kecil','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')})));
+}
+function map(){
+ if(open!==null){
+  const a=S.areas[open],c=a.steps.map((s,j)=>el('div',{className:'box'},field('textarea',s,'Langkah '+(j+1),x=>a.steps[j]=x)));
+  c.push(el('div',{className:'box mid'},el('b',{textContent:a.n}),el('div',{textContent:a.w})));
+  v.append(btn('← Peta',()=>go(3)),grid(c),el('p',{className:'hint',textContent:'Langkah 1 jadi tugas harian kalau area ini prioritas.'}));return;
+ }
+ const total=S.areas.reduce((n,a)=>n+a.steps.filter(s=>s.trim()).length,0);
+ const blocks=S.areas.map((a,i)=>{const c=a.steps.map(s=>el('div',{className:'box',textContent:s}));c.push(el('div',{className:'box mid',textContent:a.n}));const g=grid(c);g.onclick=()=>go(3,i);return g});
+ const core=S.areas.map(a=>el('div',{className:'box'+(a.pick?' pick':''),textContent:a.n}));core.push(el('div',{className:'box mid',textContent:S.who||'Gua'}));
+ v.append(el('p',{textContent:`${total}/64 langkah terisi. Ketuk satu blok untuk mengisi.`}),el('div',{className:'big'},...blocks.slice(0,4),grid(core),...blocks.slice(4)));
+}
+function progress(){
+ const cells=[];let sum=0;
+ for(let i=29;i>=0;i--){const n=count(i);sum+=n;const s=el('span',{textContent:ago(i).getDate(),title:n+' selesai'});if(n){s.style.background=`rgba(201,23,31,${Math.min(1,.35+n*.22)})`;s.style.color='#fff'}cells.push(s)}
+ const up=el('input',{type:'file',accept:'.json',onchange:async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw 0;if(confirm('Ganti data sekarang dengan cadangan ini?')){S=d;save();render()}}catch(x){alert('File cadangan tidak valid.')}}});
+ v.append(el('h2',{textContent:'30 hari terakhir'}),el('div',{className:'heat'},...cells),el('p',{textContent:`${sum} langkah selesai · beruntun ${streak()} hari`}),
+  el('div',{className:'card'},el('b',{textContent:'Cadangan data'}),el('div',{},btn('Unduh cadangan',()=>file('cadangan-931.json',JSON.stringify(S),'application/json'))),el('div',{},'Pulihkan: ',up),
+  btn('Hapus semua data',()=>{if(confirm('Yakin hapus semua data?')){S=fresh();save();render()}})));
+}
+function picture(){
+ const c=el('canvas',{width:1080,height:1080}),x=c.getContext('2d');
+ const cells=S.areas.map(a=>[a.n,a.w,a.pick]);cells.splice(4,0,['Gua adalah orang yang…',S.who]);
+ x.fillStyle='#f6f5f0';x.fillRect(0,0,1080,1080);x.textAlign='center';
+ cells.forEach(([h,t,p],i)=>{const X=i%3*360,Y=Math.floor(i/3)*360;x.fillStyle=i==4?'#ffe15a':'#fff';x.fillRect(X+8,Y+8,344,344);x.lineWidth=p?14:4;x.strokeStyle=p?'#c9171f':'#181818';x.strokeRect(X+8,Y+8,344,344);
+  let y=Y+70;const line=s=>{if(y<Y+340)x.fillText(s,X+180,y,320);y+=42};
+  for(const [text,font] of [[h,'bold 32px sans-serif'],[t,'30px sans-serif']]){x.font=font;x.fillStyle='#181818';let l='';for(const w of text.split(/\s+/)){if(l&&x.measureText(l+' '+w).width>310){line(l);l=w}else l=l?l+' '+w:w}line(l);y+=20}});
+ c.toBlob(b=>file('kotak-9.png',b,'image/png'));
+}
+function render(){
+ $('nav').replaceChildren(...['9 Mimpi','3 Penting','1 Langkah','64 Peta','Progres'].map((t,i)=>btn(t,()=>go(i),i==tab?'on':'')));
+ v.replaceChildren();[dreams,priority,today,map,progress][tab]();
+}
+$('#mode').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-tema',r.dataset.theme)}catch(e){}};
+if(S.areas.some(a=>a.pick))tab=2;
+render();
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
